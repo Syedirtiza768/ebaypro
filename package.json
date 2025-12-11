@@ -1,0 +1,39 @@
+{
+  "name": "ebay-listing-generator",
+  "version": "1.0.0",
+  "description": "Automated eBay listing generator with AI-powered product recognition",
+  "private": true,
+  "workspaces": [
+    "apps/frontend",
+    "apps/backend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace=apps/frontend",
+    "dev:backend": "npm run dev --workspace=apps/backend",
+    "build": "npm run build --workspaces",
+    "build:frontend": "npm run build --workspace=apps/frontend",
+    "build:backend": "npm run build --workspace=apps/backend",
+    "start:frontend": "npm run start --workspace=apps/frontend",
+    "start:backend": "npm run start --workspace=apps/backend",
+    "start:workers": "npm run start:workers --workspace=apps/backend",
+    "typeorm": "npm run typeorm --workspace=apps/backend",
+    "migration:generate": "npm run migration:generate --workspace=apps/backend",
+    "migration:run": "npm run migration:run --workspace=apps/backend",
+    "migration:revert": "npm run migration:revert --workspace=apps/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.2.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "recharts": "^3.5.1",
+    "tailwind-merge": "^3.4.0"
+  }
+}

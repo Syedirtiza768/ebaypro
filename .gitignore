@@ -1,0 +1,61 @@
+# dependencies
+node_modules
+.pnp
+.pnp.js
+
+# testing
+coverage
+
+# next.js
+.next/
+out/
+build
+dist
+
+# production
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env
+.env*.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# uploads
+uploads/
+exports/
+
+# database
+*.db
+*.sqlite
+
+# Temporary database migration scripts
+check-listings-columns.js
+rename-storeid-column.js
+rename-currentversionid-column.js
+add-currentversionid-column.js
+add-publishstatus-column.js
+add-healthstate-column.js
+add-healthscore-column.js
+add-lasthealthcheckat-column.js
+add-ebaylistingid-column.js
+add-ebayitemid-column.js
+add-ebayofferid-column.js
+add-all-missing-columns.js
+make-imageid-nullable.js
+run-rename-listings-columns.js
+rename-listings-columns.sql
