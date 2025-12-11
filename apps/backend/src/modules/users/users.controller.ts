@@ -10,9 +10,11 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../roles/roles.guard';
-import { Roles } from '../roles/roles.decorator';
+import { RolesGuard } from '../roles/guards/roles.guard';
+import { Roles } from '../roles/decorators/roles.decorator';
 import { AuditLog } from '../audit/audit.interceptor';
+import { AuditAction, AuditResourceType } from '../audit/audit-log.entity';
+import { SystemRole } from '../roles/role.entity';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
@@ -43,8 +45,8 @@ export class UsersController {
   }
 
   @Post()
-  @Roles('tenant_admin', 'super_admin')
-  @AuditLog({ action: 'CREATE', resourceType: 'USER', description: 'Created new user' })
+  @Roles(SystemRole.TENANT_ADMIN, SystemRole.SUPER_ADMIN)
+  @AuditLog({ action: AuditAction.CREATE, resourceType: AuditResourceType.USER, description: 'Created new user' })
   @ApiOperation({ summary: 'Create new user (Tenant Admin)' })
   @ApiResponse({ status: 201, type: UserResponseDto })
   async createUser(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
@@ -52,7 +54,7 @@ export class UsersController {
   }
 
   @Get()
-  @Roles('tenant_admin', 'manager', 'super_admin')
+  @Roles(SystemRole.TENANT_ADMIN, SystemRole.MANAGER, SystemRole.SUPER_ADMIN)
   @ApiOperation({ summary: 'Get all users in current tenant' })
   @ApiResponse({ status: 200, type: [UserResponseDto] })
   async getAllUsers(): Promise<UserResponseDto[]> {
@@ -60,7 +62,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  @Roles('tenant_admin', 'manager', 'super_admin')
+  @Roles(SystemRole.TENANT_ADMIN, SystemRole.MANAGER, SystemRole.SUPER_ADMIN)
   @ApiOperation({ summary: 'Get user by ID in current tenant' })
   @ApiResponse({ status: 200, type: UserResponseDto })
   async getUser(@Param('id') id: string): Promise<UserResponseDto> {
@@ -68,8 +70,8 @@ export class UsersController {
   }
 
   @Patch(':id')
-  @Roles('tenant_admin', 'super_admin')
-  @AuditLog({ action: 'UPDATE', resourceType: 'USER', description: 'Updated user' })
+  @Roles(SystemRole.TENANT_ADMIN, SystemRole.SUPER_ADMIN)
+  @AuditLog({ action: AuditAction.UPDATE, resourceType: AuditResourceType.USER, description: 'Updated user' })
   @ApiOperation({ summary: 'Update user (Tenant Admin)' })
   @ApiResponse({ status: 200, type: UserResponseDto })
   async updateUser(
@@ -80,8 +82,8 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Roles('tenant_admin', 'super_admin')
-  @AuditLog({ action: 'DELETE', resourceType: 'USER', description: 'Deleted user' })
+  @Roles(SystemRole.TENANT_ADMIN, SystemRole.SUPER_ADMIN)
+  @AuditLog({ action: AuditAction.DELETE, resourceType: AuditResourceType.USER, description: 'Deleted user' })
   @ApiOperation({ summary: 'Delete user (Tenant Admin)' })
   @ApiResponse({ status: 204 })
   async deleteUser(@Param('id') id: string): Promise<void> {
@@ -89,10 +91,10 @@ export class UsersController {
   }
 
   @Post(':id/reset-password')
-  @Roles('tenant_admin', 'super_admin')
+  @Roles(SystemRole.TENANT_ADMIN, SystemRole.SUPER_ADMIN)
   @AuditLog({
-    action: 'UPDATE',
-    resourceType: 'USER',
+    action: AuditAction.UPDATE,
+    resourceType: AuditResourceType.USER,
     description: 'Reset user password',
   })
   @ApiOperation({ summary: 'Reset user password (Tenant Admin)' })
