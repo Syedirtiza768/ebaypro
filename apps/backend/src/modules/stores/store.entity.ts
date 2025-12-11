@@ -59,10 +59,20 @@ export interface EbaySellerInfo {
 
 @Entity('stores')
 @Index(['userId'])
+@Index(['tenantId'])
 @Index(['status'])
 export class Store {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // Multi-tenant support
+  @ManyToOne(() => import('../tenants/tenant.entity').Tenant, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'tenantId' })
+  tenant: import('../tenants/tenant.entity').Tenant;
+
+  @Column({ nullable: true })
+  @Index()
+  tenantId: string;
 
   @Column()
   name: string;
