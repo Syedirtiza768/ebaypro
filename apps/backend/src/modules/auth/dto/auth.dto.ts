@@ -42,5 +42,12 @@ export class AuthResponseDto {
     email: string;
     firstName: string;
     lastName: string;
+    tenantId: string;
+    tenant: {
+      id: string;
+      name: string;
+      slug: string;
+    } | null;
+    roles: string[];
   };
 }

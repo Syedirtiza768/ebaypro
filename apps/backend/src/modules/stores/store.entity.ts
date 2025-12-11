@@ -10,6 +10,7 @@ import {
   Index,
 } from 'typeorm';
 import { User } from '../users/user.entity';
+import { Tenant } from '../tenants/tenant.entity';
 import {
   StoreStatus,
   PricingStrategy,
@@ -66,9 +67,9 @@ export class Store {
   id: string;
 
   // Multi-tenant support
-  @ManyToOne(() => import('../tenants/tenant.entity').Tenant, { onDelete: 'CASCADE', nullable: true })
+  @ManyToOne(() => Tenant, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({ name: 'tenantId' })
-  tenant: import('../tenants/tenant.entity').Tenant;
+  tenant: Tenant;
 
   @Column({ nullable: true })
   @Index()

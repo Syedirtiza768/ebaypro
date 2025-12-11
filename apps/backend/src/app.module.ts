@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 // import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseModule } from './modules/database/database.module';
 import { BullModule } from '@nestjs/bullmq';
@@ -19,7 +20,12 @@ import { MonitoringModule } from './modules/monitoring/monitoring.module';
 import { OptimizationModule } from './modules/optimization/optimization.module';
 import { PublishingModule } from './modules/publishing/publishing.module';
 import { JobsModule } from './modules/jobs/jobs.module';
-// Workers now imported into main app
+// Multi-tenant modules
+import { TenantsModule } from './modules/tenants/tenants.module';
+import { RolesModule } from './modules/roles/roles.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { TenantScopeInterceptor } from './modules/tenants/tenant-scope.interceptor';
+import { AuditInterceptor } from './modules/audit/audit.interceptor';
 
 @Module({
   imports: [
@@ -38,6 +44,11 @@ import { JobsModule } from './modules/jobs/jobs.module';
         },
       }),
     }),
+    // Multi-tenant modules (global)
+    TenantsModule,
+    RolesModule,
+    AuditModule,
+    // Existing modules
     AuthModule,
     UsersModule,
     StorageModule,
@@ -54,6 +65,18 @@ import { JobsModule } from './modules/jobs/jobs.module';
     BatchProcessingModule,
     CSVExportModule,
     WorkersModule,
+  ],
+  providers: [
+    // Apply TenantScopeInterceptor globally for tenant isolation
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TenantScopeInterceptor,
+    },
+    // Apply AuditInterceptor globally for automatic audit logging
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: AuditInterceptor,
+    },
   ],
 })
 export class AppModule {}

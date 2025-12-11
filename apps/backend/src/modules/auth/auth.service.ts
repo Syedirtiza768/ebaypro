@@ -36,7 +36,13 @@ export class AuthService {
 
     await this.usersRepository.save(user);
 
-    return this.generateAuthResponse(user);
+    // Load user with relations for JWT payload
+    const userWithRelations = await this.usersRepository.findOne({
+      where: { id: user.id },
+      relations: ['roles', 'tenant'],
+    });
+
+    return this.generateAuthResponse(userWithRelations);
   }
 
   async login(loginDto: LoginDto): Promise<AuthResponseDto> {
@@ -44,6 +50,7 @@ export class AuthService {
 
     const user = await this.usersRepository.findOne({
       where: { email },
+      relations: ['roles', 'tenant'],
     });
 
     if (!user) {
@@ -59,6 +66,10 @@ export class AuthService {
     if (!user.isActive) {
       throw new UnauthorizedException('Account is deactivated');
     }
+
+    // Update last login timestamp
+    user.lastLoginAt = new Date();
+    await this.usersRepository.save(user);
 
     return this.generateAuthResponse(user);
   }
@@ -82,7 +93,13 @@ export class AuthService {
   }
 
   private generateAuthResponse(user: User): AuthResponseDto {
-    const payload = { sub: user.id, email: user.email };
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      tenantId: user.tenantId,
+      roles: user.roles ? user.roles.map((r) => r.name) : [],
+      impersonating: false,
+    };
     const accessToken = this.jwtService.sign(payload);
 
     return {
@@ -92,6 +109,15 @@ export class AuthService {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        tenantId: user.tenantId,
+        tenant: user.tenant
+          ? {
+              id: user.tenant.id,
+              name: user.tenant.name,
+              slug: user.tenant.slug,
+            }
+          : null,
+        roles: user.roles ? user.roles.map((r) => r.name) : [],
       },
     };
   }
@@ -99,6 +125,7 @@ export class AuthService {
   async validateUserById(userId: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { id: userId, isActive: true },
+      relations: ['roles', 'tenant'],
     });
   }
 }
